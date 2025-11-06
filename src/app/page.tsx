@@ -4,11 +4,12 @@ import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import type { Link, Profile } from '@/lib/types';
-import { useCollection, useDoc } from '@/firebase';
-import { collection, doc } from 'firebase/firestore';
+import { useDoc } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { Globe, Twitter, Github, Linkedin, Youtube, Link2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import linksData from '@/lib/links.json';
 
 const iconMap: { [key: string]: React.ElementType } = {
   Globe,
@@ -71,8 +72,6 @@ const LinkCard = ({ link }: { link: Link }) => {
             <p className="font-semibold text-lg text-foreground">{link.title}</p>
             <p className="text-sm text-muted-foreground">{link.url.replace(/https?:\/\//, '')}</p>
           </div>
-          <p className="text-lg font-semibold text-foreground">{(link.clicks || 0).toLocaleString()}</p>
-          <span className="text-sm text-muted-foreground">Clicks</span>
         </CardContent>
       </Card>
     </a>
@@ -81,11 +80,11 @@ const LinkCard = ({ link }: { link: Link }) => {
 
 export default function Home() {
   const firestore = useFirestore();
-  const linksQuery = firestore ? collection(firestore, 'links') : null;
-  const { data: linksData, loading: linksLoading } = useCollection<Link>(linksQuery);
 
   const profileQuery = firestore ? doc(firestore, 'users', 'fynser-consultancy') : null;
   const { data: profileData, loading: profileLoading } = useDoc<Profile>(profileQuery);
+
+  const links: Link[] = linksData;
 
   return (
     <div className="bg-background min-h-screen">
@@ -99,17 +98,10 @@ export default function Home() {
         <Card>
           <CardContent className="p-0">
             <div className="space-y-2">
-              {linksLoading && (
-                <div className="p-4 space-y-4">
-                  <Skeleton className="h-20 w-full" />
-                  <Skeleton className="h-20 w-full" />
-                  <Skeleton className="h-20 w-full" />
-                </div>
-              )}
-              {!linksLoading && linksData && linksData.map((link, index) => (
+              {links && links.map((link, index) => (
                 <div key={link.id}>
                   <LinkCard link={link} />
-                  {index < linksData.length - 1 && <Separator />}
+                  {index < links.length - 1 && <Separator />}
                 </div>
               ))}
             </div>

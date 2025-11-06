@@ -1,3 +1,4 @@
+
 {
     "entities": {
         "userProfile": {
@@ -29,34 +30,6 @@
                 "bio",
                 "avatar"
             ]
-        },
-        "link": {
-            "title": "Link",
-            "description": "Represents a link in the user's profile.",
-            "type": "object",
-            "properties": {
-                "title": {
-                    "type": "string",
-                    "description": "The title of the link."
-                },
-                "url": {
-                    "type": "string",
-                    "format": "uri",
-                    "description": "The URL of the link."
-                },
-                "clicks": {
-                    "type": "number",
-                    "description": "The number of times the link has been clicked."
-                },
-                "icon": {
-                    "type": "string",
-                    "description": "The name of the lucide-react icon to display."
-                }
-            },
-            "required": [
-                "title",
-                "url"
-            ]
         }
     },
     "auth": {
@@ -70,12 +43,6 @@
                 "$ref": "#/entities/userProfile"
             },
             "description": "Stores user profile information."
-        },
-        "/links": {
-            "schema": {
-                "$ref": "#/entities/link"
-            },
-            "description": "Stores all the links for the application."
         }
     }
 }
