@@ -7,37 +7,41 @@ import {
   where,
   type DocumentData,
   type Query,
+  type Firestore,
+  type CollectionReference,
+  type DocumentReference,
 } from 'firebase/firestore';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useFirestore } from './provider';
 
-export function useCollection<T>(path: string, field?: string, value?: string) {
+type FirebaseQuery =
+  | CollectionReference<DocumentData>
+  | DocumentReference<DocumentData>
+  | Query<DocumentData>
+  | null;
+
+export function useCollection<T>(firebaseQuery: FirebaseQuery) {
   const [data, setData] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
   const firestore = useFirestore();
 
   useEffect(() => {
-    if (!firestore) return;
-
-    let colQuery: Query;
-
-    if (field && value) {
-      colQuery = query(collection(firestore, path), where(field, '==', value));
-    } else {
-      colQuery = collection(firestore, path);
+    if (!firestore || !firebaseQuery) {
+      setLoading(false);
+      return;
     }
 
-    const unsubscribe = onSnapshot(colQuery, (snapshot) => {
+    const unsubscribe = onSnapshot(firebaseQuery as Query, (snapshot) => {
       const allDocs: T[] = [];
       snapshot.forEach((doc) => {
         allDocs.push({ id: doc.id, ...doc.data() } as T & { id: string });
       });
-      setData(allDocs as T[]);
+      setData(allDocs);
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [firestore, path, field, value]);
+  }, [firestore, firebaseQuery]);
 
   return { data, loading };
 }

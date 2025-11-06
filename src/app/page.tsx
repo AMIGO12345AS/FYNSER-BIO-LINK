@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { profileData } from '@/lib/data';
 import type { Link, Profile } from '@/lib/types';
-import { useCollection, useFirestore } from '@/firebase/hooks';
+import { useCollection, useFirestore } from '@/firebase';
 import { collection, doc, updateDoc, increment } from 'firebase/firestore';
 import { Globe, Twitter, Github, Linkedin, Youtube } from 'lucide-react';
 
