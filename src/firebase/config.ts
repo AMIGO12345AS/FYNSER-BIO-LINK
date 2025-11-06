@@ -1,6 +1,6 @@
-// Replace this with your own Firebase configuration.
+// This configuration is now more secure, loading the API key from an environment variable.
 export const firebaseConfig = {
-  apiKey: "AIzaSyCHc8vJm3Z9b-t5g-v3L1jY_r7oH8sK4-E",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: "vercellink.firebaseapp.com",
   projectId: "vercellink",
   storageBucket: "vercellink.appspot.com",
