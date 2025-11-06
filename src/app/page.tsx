@@ -1,9 +1,22 @@
+
+'use client';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { profileData, linksData } from '@/lib/data';
+import { profileData } from '@/lib/data';
 import type { Link, Profile } from '@/lib/types';
+import { useCollection, useFirestore } from '@/firebase/hooks';
+import { collection, doc, updateDoc, increment } from 'firebase/firestore';
+import { Globe, Twitter, Github, Linkedin, Youtube } from 'lucide-react';
+
+const iconMap: { [key: string]: React.ElementType } = {
+  Globe,
+  Twitter,
+  Github,
+  Linkedin,
+  Youtube,
+};
 
 const Header = ({ profile }: { profile: Profile }) => (
   <header className="py-8 px-4 sm:px-6 lg:px-8 bg-secondary">
@@ -25,23 +38,42 @@ const Header = ({ profile }: { profile: Profile }) => (
   </header>
 );
 
-const LinkCard = ({ link }: { link: Link }) => (
-  <a href={link.url} target="_blank" rel="noopener noreferrer" className="block group">
-    <Card className="transition-transform duration-300 ease-in-out group-hover:scale-[1.02] group-hover:shadow-xl">
-      <CardContent className="p-4 flex items-center gap-4">
-        {link.icon && <link.icon className="h-8 w-8 text-muted-foreground" />}
-        <div className="flex-grow">
-          <p className="font-semibold text-lg text-foreground">{link.title}</p>
-          <p className="text-sm text-muted-foreground">{link.url.replace(/https?:\/\//, '')}</p>
-        </div>
-        <p className="text-lg font-semibold text-foreground">{link.clicks.toLocaleString()}</p>
-        <span className="text-sm text-muted-foreground">Clicks</span>
-      </CardContent>
-    </Card>
-  </a>
-);
+const LinkCard = ({ link }: { link: Link }) => {
+  const firestore = useFirestore();
+
+  const handleLinkClick = () => {
+    if (firestore && link.id) {
+      const linkRef = doc(firestore, 'links', link.id);
+      updateDoc(linkRef, {
+        clicks: increment(1),
+      });
+    }
+  };
+
+  const LinkIcon = link.icon && typeof link.icon === 'string' ? iconMap[link.icon] : link.icon;
+
+  return (
+    <a href={link.url} target="_blank" rel="noopener noreferrer" className="block group" onClick={handleLinkClick}>
+      <Card className="transition-transform duration-300 ease-in-out group-hover:scale-[1.02] group-hover:shadow-xl">
+        <CardContent className="p-4 flex items-center gap-4">
+          {LinkIcon && <LinkIcon className="h-8 w-8 text-muted-foreground" />}
+          <div className="flex-grow">
+            <p className="font-semibold text-lg text-foreground">{link.title}</p>
+            <p className="text-sm text-muted-foreground">{link.url.replace(/https?:\/\//, '')}</p>
+          </div>
+          <p className="text-lg font-semibold text-foreground">{(link.clicks || 0).toLocaleString()}</p>
+          <span className="text-sm text-muted-foreground">Clicks</span>
+        </CardContent>
+      </Card>
+    </a>
+  );
+};
 
 export default function Home() {
+  const firestore = useFirestore();
+  const linksQuery = firestore ? collection(firestore, 'links') : null;
+  const { data: linksData, loading } = useCollection<Link>(linksQuery);
+
   return (
     <div className="bg-background min-h-screen">
       <Header profile={profileData} />
@@ -55,7 +87,8 @@ export default function Home() {
         <Card>
           <CardContent className="p-0">
             <div className="space-y-2">
-              {linksData.map((link, index) => (
+              {loading && <p className="p-4">Loading links...</p>}
+              {!loading && linksData && linksData.map((link, index) => (
                 <div key={link.id}>
                   <LinkCard link={link} />
                   {index < linksData.length - 1 && <Separator />}

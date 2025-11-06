@@ -1,0 +1,72 @@
+{
+    "entities": {
+        "userProfile": {
+            "title": "User Profile",
+            "description": "Represents a user's profile information.",
+            "type": "object",
+            "properties": {
+                "displayName": {
+                    "type": "string",
+                    "description": "The user's display name."
+                },
+                "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "The user's email address."
+                }
+            },
+            "required": [
+                "displayName",
+                "email"
+            ]
+        },
+        "link": {
+            "title": "Link",
+            "description": "Represents a link in the user's profile.",
+            "type": "object",
+            "properties": {
+                "title": {
+                    "type": "string",
+                    "description": "The title of the link."
+                },
+                "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "The URL of the link."
+                },
+                "clicks": {
+                    "type": "number",
+                    "description": "The number of times the link has been clicked."
+                },
+                "icon": {
+                    "type": "string",
+                    "description": "The name of the lucide-react icon to display."
+                }
+            },
+            "required": [
+                "title",
+                "url",
+                "clicks"
+            ]
+        }
+    },
+    "auth": {
+        "providers": [
+            "anonymous"
+        ]
+    },
+    "firestore": {
+        "/users/{userId}": {
+            "schema": {
+                "$ref": "#/entities/userProfile"
+            },
+            "description": "Stores user profile information."
+        },
+        "/links": {
+            "schema": {
+                "$ref": "#/entities/link"
+            },
+            "description": "Stores all the links for the application."
+        }
+    }
+}

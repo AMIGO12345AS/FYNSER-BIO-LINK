@@ -5,7 +5,7 @@ export interface Link {
   title: string;
   url: string;
   clicks: number;
-  icon?: LucideIcon;
+  icon?: LucideIcon | string;
 }
 
 export interface Profile {
