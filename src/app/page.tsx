@@ -74,12 +74,12 @@ const LinkCard = ({ link }: { link: Link }) => {
     <Card className="bg-card">
       <CardContent className="p-4 flex items-center gap-4">
         <Image 
-          src="https://picsum.photos/seed/gst-doc/150/100" 
+          src="https://picsum.photos/seed/tax-form/150/100" 
           alt="Thumbnail" 
           width={150} 
           height={100} 
           className="rounded-md object-cover"
-          data-ai-hint="document file"
+          data-ai-hint="tax document"
         />
         <div className="flex-grow">
           <a href={link.url} target="_blank" rel="noopener noreferrer" className="group">
