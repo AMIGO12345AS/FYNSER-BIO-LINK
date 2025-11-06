@@ -1,16 +1,14 @@
 
 'use client';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import type { Link, Profile } from '@/lib/types';
 import { useCollection, useDoc } from '@/firebase';
-import { collection, doc, updateDoc, increment } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { Globe, Twitter, Github, Linkedin, Youtube, Link2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AddLinkDialog } from '@/components/AddLinkDialog';
 
 const iconMap: { [key: string]: React.ElementType } = {
   Globe,
@@ -62,21 +60,10 @@ const Header = ({ profile, loading }: { profile?: Profile; loading: boolean }) =
 };
 
 const LinkCard = ({ link }: { link: Link }) => {
-  const firestore = useFirestore();
-
-  const handleLinkClick = () => {
-    if (firestore && link.id) {
-      const linkRef = doc(firestore, 'links', link.id);
-      updateDoc(linkRef, {
-        clicks: increment(1),
-      });
-    }
-  };
-
   const LinkIcon = link.icon && typeof link.icon === 'string' && iconMap[link.icon] ? iconMap[link.icon] : Link2;
 
   return (
-    <a href={link.url} target="_blank" rel="noopener noreferrer" className="block group" onClick={handleLinkClick}>
+    <a href={link.url} target="_blank" rel="noopener noreferrer" className="block group">
       <Card className="transition-transform duration-300 ease-in-out group-hover:scale-[1.02] group-hover:shadow-xl bg-card">
         <CardContent className="p-4 flex items-center gap-4">
           {LinkIcon && <LinkIcon className="h-8 w-8 text-muted-foreground" />}
@@ -107,7 +94,6 @@ export default function Home() {
       <main className="max-w-5xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-bold">My Links</h2>
-          <AddLinkDialog />
         </div>
         
         <Card>
