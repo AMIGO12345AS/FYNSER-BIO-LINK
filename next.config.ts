@@ -33,6 +33,12 @@ const nextConfig: NextConfig = {
         hostname: 'scontent-maa3-2.cdninstagram.com',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cyberogism.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },

@@ -11,6 +11,7 @@ import { Globe, Twitter, Github, Linkedin, Youtube, Link2, Download } from 'luci
 import { Skeleton } from '@/components/ui/skeleton';
 import linksData from '@/lib/links.json';
 import { Button } from '@/components/ui/button';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const iconMap: { [key: string]: React.ElementType } = {
   Globe,
@@ -70,17 +71,21 @@ const LinkCard = ({ link }: { link: Link }) => {
     return url;
   };
 
+  const gstThumbnail = PlaceHolderImages.find(img => img.id === 'gst-thumbnail');
+
   return (
     <Card className="bg-card">
       <CardContent className="p-4 flex items-center gap-4">
-        <Image 
-          src="https://picsum.photos/seed/tax-form/150/100" 
-          alt="Thumbnail" 
-          width={150} 
-          height={100} 
-          className="rounded-md object-cover"
-          data-ai-hint="tax document"
-        />
+        {gstThumbnail && (
+          <Image 
+            src={gstThumbnail.imageUrl} 
+            alt={gstThumbnail.description}
+            width={150} 
+            height={100} 
+            className="rounded-md object-cover"
+            data-ai-hint={gstThumbnail.imageHint}
+          />
+        )}
         <div className="flex-grow">
           <a href={link.url} target="_blank" rel="noopener noreferrer" className="group">
             <p className="font-semibold text-lg text-foreground group-hover:underline">{link.title}</p>
