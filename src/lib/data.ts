@@ -1,49 +1,49 @@
 import type { Link, Profile } from '@/lib/types';
-import { Github, Twitter, Linkedin, Youtube, Globe } from 'lucide-react';
+import { Github, Twitter, Linkedin, Youtube, Globe, Code } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const profileAvatar = PlaceHolderImages.find(p => p.id === 'profile-picture');
 
 export const profileData: Profile = {
-  name: '@yourusername',
-  bio: 'Digital creator, entrepreneur, and tech enthusiast. Here are my most important links, designed to connect and inspire.',
+  name: 'Alexandre Dubois',
+  bio: 'Pioneering the future of digital experiences. Join me on a journey of innovation and creativity.',
   avatar: profileAvatar?.imageUrl || 'https://picsum.photos/seed/1/200/200',
 };
 
 export const linksData: Link[] = [
   {
     id: '1',
-    title: 'My Website & Portfolio',
+    title: 'My Company',
     url: '#',
-    clicks: 1234,
+    clicks: 12345,
     icon: Globe,
   },
   {
     id: '2',
-    title: 'Follow me on Twitter / X',
+    title: 'X / Twitter',
     url: '#',
-    clicks: 845,
+    clicks: 8450,
     icon: Twitter,
   },
   {
     id: '3',
-    title: 'Check out my Projects on GitHub',
+    title: 'GitHub',
     url: '#',
-    clicks: 2310,
+    clicks: 23101,
     icon: Github,
   },
   {
     id: '4',
-    title: 'Connect with me on LinkedIn',
+    title: 'LinkedIn',
     url: '#',
-    clicks: 567,
+    clicks: 5678,
     icon: Linkedin,
   },
     {
     id: '5',
-    title: 'Subscribe to my YouTube Channel',
+    title: 'YouTube',
     url: '#',
-    clicks: 982,
+    clicks: 9823,
     icon: Youtube,
   },
 ];

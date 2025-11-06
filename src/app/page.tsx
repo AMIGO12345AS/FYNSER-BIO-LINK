@@ -5,51 +5,56 @@ import { Card } from '@/components/ui/card';
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen w-full flex-col items-center bg-background px-4 py-8 sm:px-6 lg:px-8">
-      <div className="w-full max-w-3xl">
-        <header className="flex flex-col items-center text-center mb-12">
-          <Image
-            src={profileData.avatar}
-            alt="Profile picture"
-            width={96}
-            height={96}
-            className="rounded-full border-2 border-primary shadow-lg"
-            data-ai-hint="portrait person"
-          />
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mt-4">
-            {profileData.name}
-          </h1>
-          <p className="text-base text-muted-foreground mt-2 max-w-md">
-            {profileData.bio}
-          </p>
-        </header>
+    <div className="relative min-h-screen w-full">
+      <div className="absolute inset-0 -z-10 h-full w-full animated-gradient" />
+      <main className="flex min-h-screen w-full flex-col items-center px-4 py-16 sm:px-6 lg:px-8">
+        <div className="w-full max-w-4xl">
+          <header className="flex flex-col items-center text-center mb-16">
+            <Image
+              src={profileData.avatar}
+              alt="Profile picture"
+              width={128}
+              height={128}
+              className="rounded-full border-4 border-card shadow-2xl"
+              data-ai-hint="portrait person"
+              priority
+            />
+            <h1 className="text-4xl sm:text-5xl font-extrabold text-foreground mt-6">
+              {profileData.name}
+            </h1>
+            <p className="text-lg text-muted-foreground mt-4 max-w-xl">
+              {profileData.bio}
+            </p>
+          </header>
 
-        <section className="space-y-4 mb-12">
-          <h2 className="text-xl font-semibold text-foreground px-2">My Links</h2>
-          {linksData.map((link) => (
-            <a
-              key={link.id}
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group"
-            >
-              <Card className="flex items-center p-4 transition-all duration-300 ease-in-out hover:shadow-xl hover:scale-[1.02] hover:bg-card/95">
-                {link.icon && <link.icon className="h-8 w-8 text-muted-foreground mr-4 shrink-0" />}
-                <div className="flex-grow">
-                  <p className="font-semibold text-foreground">{link.title}</p>
-                  <div className="flex items-center text-sm text-muted-foreground">
-                    <BarChart2 className="h-4 w-4 mr-1" />
-                    <span>{link.clicks.toLocaleString()} Clicks</span>
+          <section className="space-y-5 mb-16">
+            {linksData.map((link) => (
+              <a
+                key={link.id}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group block"
+              >
+                <Card className="flex items-center p-4 transition-all duration-300 ease-in-out hover:shadow-2xl hover:scale-[1.03] bg-card/80 backdrop-blur-sm border-white/10">
+                  {link.icon && <link.icon className="h-10 w-10 text-primary mr-5 shrink-0" />}
+                  <div className="flex-grow">
+                    <p className="font-bold text-lg text-foreground">{link.title}</p>
+                    <div className="flex items-center text-sm text-muted-foreground">
+                      <BarChart2 className="h-4 w-4 mr-1.5" />
+                      <span>{link.clicks.toLocaleString()} Clicks</span>
+                    </div>
                   </div>
-                </div>
-                <ExternalLink className="h-5 w-5 text-muted-foreground transition-transform duration-300 group-hover:translate-x-1" />
-              </Card>
-            </a>
-          ))}
-        </section>
-
-      </div>
-    </main>
+                  <ExternalLink className="h-6 w-6 text-muted-foreground transition-transform duration-300 group-hover:translate-x-1 group-hover:text-primary" />
+                </Card>
+              </a>
+            ))}
+          </section>
+        </div>
+      </main>
+      <footer className="w-full text-center py-6">
+        <p className="text-muted-foreground text-sm">&copy; {new Date().getFullYear()} {profileData.name}. All rights reserved.</p>
+      </footer>
+    </div>
   );
 }
