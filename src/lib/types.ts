@@ -1,0 +1,15 @@
+import type { LucideIcon } from "lucide-react";
+
+export interface Link {
+  id: string;
+  title: string;
+  url: string;
+  clicks: number;
+  icon?: LucideIcon;
+}
+
+export interface Profile {
+  name: string;
+  bio: string;
+  avatar: string;
+}
