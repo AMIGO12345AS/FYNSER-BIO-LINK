@@ -10,6 +10,7 @@ import { collection, doc, updateDoc, increment } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { Globe, Twitter, Github, Linkedin, Youtube, Link2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AddLinkDialog } from '@/components/AddLinkDialog';
 
 const iconMap: { [key: string]: React.ElementType } = {
   Globe,
@@ -106,7 +107,7 @@ export default function Home() {
       <main className="max-w-5xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-bold">My Links</h2>
-          <Button>Add Link</Button>
+          <AddLinkDialog />
         </div>
         
         <Card>
