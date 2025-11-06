@@ -7,9 +7,10 @@ import type { Link, Profile } from '@/lib/types';
 import { useDoc } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
-import { Globe, Twitter, Github, Linkedin, Youtube, Link2 } from 'lucide-react';
+import { Globe, Twitter, Github, Linkedin, Youtube, Link2, Download } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import linksData from '@/lib/links.json';
+import { Button } from '@/components/ui/button';
 
 const iconMap: { [key: string]: React.ElementType } = {
   Globe,
@@ -61,20 +62,39 @@ const Header = ({ profile, loading }: { profile?: Profile; loading: boolean }) =
 };
 
 const LinkCard = ({ link }: { link: Link }) => {
-  const LinkIcon = link.icon && typeof link.icon === 'string' && iconMap[link.icon] ? iconMap[link.icon] : Link2;
+  const getDownloadUrl = (url: string) => {
+    const fileId = url.match(/d\/(.*?)\//);
+    if (fileId && fileId[1]) {
+      return `https://drive.google.com/uc?export=download&id=${fileId[1]}`;
+    }
+    return url;
+  };
 
   return (
-    <a href={link.url} target="_blank" rel="noopener noreferrer" className="block group">
-      <Card className="transition-transform duration-300 ease-in-out group-hover:scale-[1.02] group-hover:shadow-xl bg-card">
-        <CardContent className="p-4 flex items-center gap-4">
-          {LinkIcon && <LinkIcon className="h-8 w-8 text-muted-foreground" />}
-          <div className="flex-grow">
-            <p className="font-semibold text-lg text-foreground">{link.title}</p>
+    <Card className="bg-card">
+      <CardContent className="p-4 flex items-center gap-4">
+        <Image 
+          src="https://picsum.photos/seed/gst-doc/150/100" 
+          alt="Thumbnail" 
+          width={150} 
+          height={100} 
+          className="rounded-md object-cover"
+          data-ai-hint="document file"
+        />
+        <div className="flex-grow">
+          <a href={link.url} target="_blank" rel="noopener noreferrer" className="group">
+            <p className="font-semibold text-lg text-foreground group-hover:underline">{link.title}</p>
             <p className="text-sm text-muted-foreground">{link.url.replace(/https?:\/\//, '')}</p>
-          </div>
-        </CardContent>
-      </Card>
-    </a>
+          </a>
+        </div>
+        <a href={getDownloadUrl(link.url)} download>
+          <Button variant="outline">
+            <Download className="mr-2 h-4 w-4" />
+            Download
+          </Button>
+        </a>
+      </CardContent>
+    </Card>
   );
 };
 
