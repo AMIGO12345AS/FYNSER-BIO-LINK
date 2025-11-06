@@ -1,17 +1,14 @@
 'use client';
 
 import {
-  collection,
   onSnapshot,
-  query,
-  where,
   type DocumentData,
   type Query,
   type Firestore,
   type CollectionReference,
   type DocumentReference,
 } from 'firebase/firestore';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { useFirestore } from './provider';
 
 type FirebaseQuery =
@@ -27,6 +24,7 @@ export function useCollection<T>(firebaseQuery: FirebaseQuery) {
 
   useEffect(() => {
     if (!firestore || !firebaseQuery) {
+      setData([]);
       setLoading(false);
       return;
     }
@@ -37,6 +35,39 @@ export function useCollection<T>(firebaseQuery: FirebaseQuery) {
         allDocs.push({ id: doc.id, ...doc.data() } as T & { id: string });
       });
       setData(allDocs);
+      setLoading(false);
+    }, (error) => {
+      console.error("Error fetching collection:", error);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [firestore, firebaseQuery]);
+
+  return { data, loading };
+}
+
+export function useDoc<T>(firebaseQuery: DocumentReference | null) {
+  const [data, setData] = useState<T | undefined>(undefined);
+  const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
+
+  useEffect(() => {
+    if (!firestore || !firebaseQuery) {
+      setData(undefined);
+      setLoading(false);
+      return;
+    }
+
+    const unsubscribe = onSnapshot(firebaseQuery, (doc) => {
+      if (doc.exists()) {
+        setData({ id: doc.id, ...doc.data() } as T & { id: string });
+      } else {
+        setData(undefined);
+      }
+      setLoading(false);
+    }, (error) => {
+      console.error("Error fetching document:", error);
       setLoading(false);
     });
 

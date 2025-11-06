@@ -9,6 +9,7 @@ export interface Link {
 }
 
 export interface Profile {
+  id: string;
   name: string;
   bio: string;
   avatar: string;
