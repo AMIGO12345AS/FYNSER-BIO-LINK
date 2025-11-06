@@ -4,10 +4,10 @@ import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import type { Link, Profile } from '@/lib/types';
-import { useDoc } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useDoc, useCollection } from '@/firebase';
+import { collection, doc, updateDoc, increment } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
-import { Globe, Twitter, Github, Linkedin, Youtube, Link2, Download } from 'lucide-react';
+import { Globe, Twitter, Github, Linkedin, Youtube, Link2, Download, Eye } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import linksData from '@/lib/links.json';
 import { Button } from '@/components/ui/button';
@@ -63,6 +63,8 @@ const Header = ({ profile, loading }: { profile?: Profile; loading: boolean }) =
 };
 
 const LinkCard = ({ link }: { link: Link }) => {
+  const firestore = useFirestore();
+
   const getDownloadUrl = (url: string) => {
     const fileId = url.match(/d\/(.*?)\//);
     if (fileId && fileId[1]) {
@@ -70,11 +72,34 @@ const LinkCard = ({ link }: { link: Link }) => {
     }
     return url;
   };
+  
+  const handleDownload = async () => {
+    if (firestore) {
+      const linkRef = doc(firestore, 'links', link.id);
+      await updateDoc(linkRef, {
+        downloads: increment(1),
+      });
+    }
+    window.open(getDownloadUrl(link.url), '_blank');
+  };
+
+  const handleLinkClick = async (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('.download-btn')) {
+      return;
+    }
+    if (firestore) {
+      const linkRef = doc(firestore, 'links', link.id);
+      await updateDoc(linkRef, {
+        clicks: increment(1),
+      });
+    }
+    window.open(link.url, '_blank');
+  };
 
   const gstThumbnail = PlaceHolderImages.find(img => img.id === 'gst-thumbnail');
 
   return (
-    <Card className="bg-card">
+    <Card className="bg-card cursor-pointer" onClick={handleLinkClick}>
       <CardContent className="p-4 flex items-center gap-4">
         {gstThumbnail && (
           <Image 
@@ -87,17 +112,25 @@ const LinkCard = ({ link }: { link: Link }) => {
           />
         )}
         <div className="flex-grow">
-          <a href={link.url} target="_blank" rel="noopener noreferrer" className="group">
+          <div className="group">
             <p className="font-semibold text-lg text-foreground group-hover:underline">{link.title}</p>
             <p className="text-sm text-muted-foreground">{link.url.replace(/https?:\/\//, '')}</p>
-          </a>
+          </div>
+          <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
+              <div className="flex items-center gap-1">
+                <Eye className="h-4 w-4" />
+                <span>{link.clicks}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Download className="h-4 w-4" />
+                <span>{link.downloads}</span>
+              </div>
+            </div>
         </div>
-        <a href={getDownloadUrl(link.url)} download>
-          <Button variant="outline">
-            <Download className="mr-2 h-4 w-4" />
-            Download
-          </Button>
-        </a>
+        <Button variant="outline" onClick={(e) => { e.stopPropagation(); handleDownload();}} className="download-btn">
+          <Download className="mr-2 h-4 w-4" />
+          Download
+        </Button>
       </CardContent>
     </Card>
   );
@@ -109,7 +142,8 @@ export default function Home() {
   const profileQuery = firestore ? doc(firestore, 'users', 'fynser-consultancy') : null;
   const { data: profileData, loading: profileLoading } = useDoc<Profile>(profileQuery);
 
-  const links: Link[] = linksData;
+  const linksQuery = firestore ? collection(firestore, 'links') : null;
+  const { data: links, loading: linksLoading } = useCollection<Link>(linksQuery);
 
   return (
     <div className="bg-background min-h-screen">
@@ -123,7 +157,12 @@ export default function Home() {
         <Card>
           <CardContent className="p-0">
             <div className="space-y-2">
-              {links && links.map((link, index) => (
+              {linksLoading && (
+                <div className="p-4 space-y-4">
+                  <Skeleton className="h-24 w-full" />
+                </div>
+              )}
+              {!linksLoading && links && links.map((link, index) => (
                 <div key={link.id}>
                   <LinkCard link={link} />
                   {index < links.length - 1 && <Separator />}

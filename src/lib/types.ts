@@ -5,6 +5,7 @@ export interface Link {
   title: string;
   url: string;
   clicks: number;
+  downloads: number;
   icon?: LucideIcon | string;
 }
 
