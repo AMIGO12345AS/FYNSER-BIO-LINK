@@ -1,13 +1,6 @@
 import Image from 'next/image';
-import { BarChart2, ExternalLink, Sparkles } from 'lucide-react';
+import { BarChart2, ExternalLink } from 'lucide-react';
 import { profileData, linksData } from '@/lib/data';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-import AiSuggestions from '@/components/AiSuggestions';
 import { Card } from '@/components/ui/card';
 
 export default function Home() {
@@ -56,26 +49,6 @@ export default function Home() {
           ))}
         </section>
 
-        <section>
-          <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="ai-suggestions" className="border-none">
-              <Card>
-                <AccordionTrigger className="p-4 text-lg font-medium hover:no-underline">
-                  <div className="flex items-center">
-                    <Sparkles className="mr-3 h-6 w-6 text-accent" />
-                    <span>AI Link Suggestion Tool</span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent className="p-4 pt-0">
-                  <p className="text-muted-foreground mb-4">
-                    Based on your profile, content, and goals, our AI can suggest relevant links to maximize audience engagement.
-                  </p>
-                  <AiSuggestions />
-                </AccordionContent>
-              </Card>
-            </AccordionItem>
-          </Accordion>
-        </section>
       </div>
     </main>
   );
