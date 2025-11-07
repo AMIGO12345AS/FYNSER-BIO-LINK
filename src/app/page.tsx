@@ -100,11 +100,15 @@ const LinkCard = ({ link: initialLink }: { link: Link }) => {
           </div>
           <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
               <div className="flex items-center gap-1">
-                <Eye className="h-4 w-4" />
+                <span className="flex items-center">
+                  <Eye className="h-4 w-4" />
+                </span>
                 <span>{link.clicks || 0}</span>
               </div>
               <div className="flex items-center gap-1">
-                <Download className="h-4 w-4" />
+                <span className="flex items-center">
+                  <Download className="h-4 w-4" />
+                </span>
                 <span>{link.downloads || 0}</span>
               </div>
             </div>
