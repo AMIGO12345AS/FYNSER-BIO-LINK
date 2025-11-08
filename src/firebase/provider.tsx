@@ -36,7 +36,12 @@ export function FirebaseProvider({
 export function useFirebase() {
   const context = useContext(FirebaseContext);
   if (context === undefined) {
-    throw new Error('useFirebase must be used within a FirebaseProvider');
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn('Firebase disabled: no provider present. Returning undefined context.');
+    }
+    // Return undefined (casted) so callers using optional chaining (e.g., useFirestore()?.firestore)
+    // do not throw when the provider is disabled.
+    return undefined as unknown as FirebaseContextType;
   }
   return context;
 }
