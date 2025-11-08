@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import linksData from '@/lib/links.json';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 const Header = ({ profile, loading }: { profile?: Profile; loading: boolean }) => {
   if (loading) {
@@ -55,7 +55,13 @@ const Header = ({ profile, loading }: { profile?: Profile; loading: boolean }) =
 };
 
 const LinkCard = ({ link: initialLink }: { link: Link }) => {
-  const [link, setLink] = useState(initialLink);
+  const [clicks, setClicks] = useState(initialLink.clicks || 0);
+  const [downloads, setDownloads] = useState(initialLink.downloads || 0);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const getDownloadUrl = (url: string) => {
     const fileId = url.match(/d\/(.*?)\//);
@@ -66,16 +72,16 @@ const LinkCard = ({ link: initialLink }: { link: Link }) => {
   };
   
   const handleDownload = () => {
-    setLink(prev => ({ ...prev, downloads: (prev.downloads || 0) + 1 }));
-    window.open(getDownloadUrl(link.url), '_blank');
+    setDownloads(prev => prev + 1);
+    window.open(getDownloadUrl(initialLink.url), '_blank');
   };
 
   const handleLinkClick = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('.download-btn')) {
       return;
     }
-    setLink(prev => ({ ...prev, clicks: (prev.clicks || 0) + 1 }));
-    window.open(link.url, '_blank');
+    setClicks(prev => prev + 1);
+    window.open(initialLink.url, '_blank');
   };
 
   const gstThumbnail = PlaceHolderImages.find(img => img.id === 'gst-thumbnail');
@@ -95,21 +101,21 @@ const LinkCard = ({ link: initialLink }: { link: Link }) => {
         )}
         <div className="flex-grow">
           <div className="group">
-            <p className="font-semibold text-lg text-foreground group-hover:underline">{link.title}</p>
-            <p className="text-sm text-muted-foreground">{link.url.replace(/https?:\/\//, '')}</p>
+            <p className="font-semibold text-lg text-foreground group-hover:underline">{initialLink.title}</p>
+            <p className="text-sm text-muted-foreground">{initialLink.url.replace(/https?:\/\//, '')}</p>
           </div>
           <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
               <div className="flex items-center gap-1">
                 <span className="flex items-center">
                   <Eye className="h-4 w-4" />
                 </span>
-                <span>{link.clicks || 0}</span>
+                <span>{isClient ? clicks : (initialLink.clicks || 0)}</span>
               </div>
               <div className="flex items-center gap-1">
                 <span className="flex items-center">
                   <Download className="h-4 w-4" />
                 </span>
-                <span>{link.downloads || 0}</span>
+                <span>{isClient ? downloads : (initialLink.downloads || 0)}</span>
               </div>
             </div>
         </div>
