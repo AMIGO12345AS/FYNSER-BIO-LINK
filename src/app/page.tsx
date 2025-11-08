@@ -105,18 +105,18 @@ const LinkCard = ({ link: initialLink }: { link: Link }) => {
             <p className="text-sm text-muted-foreground">{initialLink.url.replace(/https?:\/\//, '')}</p>
           </div>
           <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <span className="flex items-center">
-                  <Eye className="h-4 w-4" />
-                </span>
-                <span>{isClient ? clicks : (initialLink.clicks || 0)}</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <span className="flex items-center">
-                  <Download className="h-4 w-4" />
-                </span>
-                <span>{isClient ? downloads : (initialLink.downloads || 0)}</span>
-              </div>
+              {isClient && (
+                <>
+                  <div className="flex items-center gap-1">
+                    <Eye className="h-4 w-4" />
+                    <span>{clicks}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Download className="h-4 w-4" />
+                    <span>{downloads}</span>
+                  </div>
+                </>
+              )}
             </div>
         </div>
         <Button variant="outline" onClick={(e) => { e.stopPropagation(); handleDownload();}} className="download-btn">
